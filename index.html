@@ -609,6 +609,8 @@
     const github = document.querySelector('a[href*="github.com"]')?.href || '';
     const puesto = document.querySelector('.evento h3')?.textContent.trim() || '';
     const nombreArchivo = nombre.replace(/\s+/g, '_');
+    // Dirección de la página SIN el #sección del final, para que siempre abra en el inicio
+    const enlace = location.origin + location.pathname;
 
     // Crea un archivo en el navegador y lo descarga
     function descargar(contenido, archivo, tipo) {
@@ -625,7 +627,7 @@
     const encabezadoPdf = document.getElementById('encabezadoPdf');
     const h1Pdf = document.createElement('h1'); h1Pdf.textContent = nombre;
     const pPdf = document.createElement('p');
-    pPdf.textContent = [puesto, correo, linkedin, github, location.href].filter(Boolean).join(' | ');
+    pPdf.textContent = [puesto, correo, linkedin, github, enlace].filter(Boolean).join(' | ');
     encabezadoPdf.append(h1Pdf, pPdf);
 
     // PDF: abre la ventana de impresión; ahí se elige "Guardar como PDF".
@@ -640,7 +642,7 @@
     document.getElementById('btnTxt').addEventListener('click', () => {
       const limpio = (el) => el.textContent.replace(/\s+/g, ' ').trim();
       const lineas = [nombre.toUpperCase(), puesto,
-        [correo, linkedin, github, location.href].filter(Boolean).join(' | '), ''];
+        [correo, linkedin, github, enlace].filter(Boolean).join(' | '), ''];
       document.querySelectorAll('main h1, main h2, main h3, main p, main li, main .fecha, main .lugar, main .chips')
         .forEach(el => {
           if (el.closest('[data-no-export]')) return;          // salta las descargas
@@ -667,7 +669,7 @@
         'FN:' + nombre,
         'TITLE:' + puesto,
         correo ? 'EMAIL;TYPE=INTERNET:' + correo : '',
-        'URL:' + location.href,
+        'URL:' + enlace,
         linkedin ? 'URL:' + linkedin : '',
         github ? 'URL:' + github : '',
         'END:VCARD'
@@ -677,8 +679,8 @@
 
     // Copiar enlace de la página
     document.getElementById('btnLink').addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(location.href); avisar('Enlace copiado: ' + location.href); }
-      catch (e) { avisar('Copia este enlace: ' + location.href); }
+      try { await navigator.clipboard.writeText(enlace); avisar('Enlace copiado: ' + enlace); }
+      catch (e) { avisar('Copia este enlace: ' + enlace); }
     });
   </script>
 </body>
