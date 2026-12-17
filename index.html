@@ -508,7 +508,7 @@
              aria-label dice qué es cada botón a quien usa lector de pantalla. -->
         <div class="redes">
           <!-- mailto: abre el programa de correo con tu dirección ya escrita -->
-          <a class="icono" href="mailto:dcarrasco.psi@pm.me" aria-label="Enviar correo" title="Correo">
+          <a class="icono" href="mailto:dcarrasco.psi@pm.me?subject=Contacto%20desde%20tu%20portafolio" aria-label="Enviar correo" title="Correo">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
           </a>
           <a class="icono" href="https://www.linkedin.com/in/dannycarrasco/" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn">
@@ -536,9 +536,9 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 16.5h8M8 9.5h3"/></svg>
               TXT
             </button>
-            <button class="formato" id="btnVcf" type="button" aria-label="Escribirme un correo">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
-              Contacto
+            <button class="formato" id="btnDoc" type="button" aria-label="Descargar en Word">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><text x="12" y="17.5" text-anchor="middle" font-size="5" font-weight="700" fill="currentColor" stroke="none" font-family="sans-serif">DOC</text></svg>
+              Word
             </button>
             <button class="formato" id="btnLink" type="button" aria-label="Copiar enlace">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
@@ -553,7 +553,7 @@
 
   <footer>
     <!-- <span id="anio"> lo llena el JavaScript con el año actual automáticamente -->
-    © <span id="anio"></span> Daniel Carrasco · Hecho con HTML, CSS y JavaScript
+    © <span id="anio"></span> Daniel Carrasco · Hecho a mano con HTML, CSS y JavaScript
   </footer>
 
   <script>
@@ -604,7 +604,7 @@
 
     // Datos que se toman de la propia página
     const nombre = document.querySelector('.logo').textContent.trim();
-    const correo = (document.querySelector('a[href^="mailto:"]')?.getAttribute('href') || '').replace('mailto:', '');
+    const correo = (document.querySelector('a[href^="mailto:"]')?.getAttribute('href') || '').replace('mailto:', '').split('?')[0];
     const linkedin = document.querySelector('a[href*="linkedin.com"]')?.href || '';
     const github = document.querySelector('a[href*="github.com"]')?.href || '';
     const puesto = document.querySelector('.evento h3')?.textContent.trim() || '';
@@ -637,38 +637,57 @@
       try { window.print(); } catch (e) { avisar('Tu navegador no permitió imprimir desde aquí.'); }
     });
 
-    // TXT: recorre títulos, párrafos y listas de la página en orden.
-    // Útil para pegar en formularios de vacantes o sistemas de reclutamiento.
-    document.getElementById('btnTxt').addEventListener('click', () => {
+    // Recorre la página en orden y devuelve sus partes (título, párrafo, viñeta…).
+    // Lo usan las descargas TXT y Word. Salta el lema de la portada,
+    // la sección de contacto y todo lo marcado con data-no-export.
+    function contenido() {
       const limpio = (el) => el.textContent.replace(/\s+/g, ' ').trim();
-      const lineas = [nombre.toUpperCase(), puesto,
-        [correo, linkedin, github, enlace].filter(Boolean).join(' | '), ''];
-      document.querySelectorAll('main h1, main h2, main h3, main p, main li, main .fecha, main .lugar, main .chips')
+      const partes = [];
+      document.querySelectorAll('main h2, main h3, main p, main li, main .fecha, main .lugar, main .chips')
         .forEach(el => {
-          if (el.closest('[data-no-export]')) return;          // salta las descargas
+          if (el.closest('[data-no-export], #contacto, #encabezadoPdf, .hero h1, .hero .etiqueta')) return;
           if (el.closest('.chips') && !el.matches('.chips')) return;
-          if (el.matches('.chips')) {
-            lineas.push('Palabras clave: ' + [...el.children].map(limpio).join(', '));
-          } else if (el.matches('h2')) {
-            lineas.push('', '== ' + limpio(el).toUpperCase() + ' ==');
-          } else if (el.matches('h3')) {
-            lineas.push('', limpio(el));
-          } else if (el.matches('li')) {
-            lineas.push('- ' + limpio(el));
-          } else if (limpio(el)) {
-            lineas.push(limpio(el));
-          }
+          if (el.matches('.chips')) partes.push({ tipo: 'clave', texto: 'Palabras clave: ' + [...el.children].map(limpio).join(', ') });
+          else if (el.matches('h2')) partes.push({ tipo: 'h2', texto: limpio(el) });
+          else if (el.matches('h3')) partes.push({ tipo: 'h3', texto: limpio(el) });
+          else if (el.matches('li')) partes.push({ tipo: 'li', texto: limpio(el) });
+          else if (limpio(el)) partes.push({ tipo: 'p', texto: limpio(el) });
         });
+      return partes;
+    }
+    const lineaContacto = () => [correo, linkedin, github, enlace].filter(Boolean).join(' | ');
+
+    // TXT: texto plano, ideal para pegar en formularios de vacantes o ATS.
+    document.getElementById('btnTxt').addEventListener('click', () => {
+      const lineas = [nombre.toUpperCase(), puesto, lineaContacto(), ''];
+      contenido().forEach(({ tipo, texto }) => {
+        if (tipo === 'h2') lineas.push('', '== ' + texto.toUpperCase() + ' ==');
+        else if (tipo === 'h3') lineas.push('', texto);
+        else if (tipo === 'li') lineas.push('- ' + texto);
+        else lineas.push(texto);
+      });
       descargar(lineas.join('\r\n'), nombreArchivo + '.txt', 'text/plain;charset=utf-8');
     });
 
-    // CONTACTO: abre el programa de correo de la persona (Proton Mail, Outlook, Gmail…)
-    // con tu dirección y un asunto ya escritos. Si no tiene uno configurado,
-    // se muestra tu correo para que lo copie.
-    document.getElementById('btnVcf').addEventListener('click', () => {
-      const asunto = encodeURIComponent('Contacto desde tu portafolio');
-      window.location.href = 'mailto:' + correo + '?subject=' + asunto;
-      avisar('Si no se abrió tu correo, escríbeme a ' + correo);
+    // WORD: arma un documento de una sola columna que Word abre y se puede editar.
+    document.getElementById('btnDoc').addEventListener('click', () => {
+      const esc = (t) => t.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      let cuerpo = '<h1>' + esc(nombre) + '</h1><p><b>' + esc(puesto) + '</b><br>' + esc(lineaContacto()) + '</p>';
+      let enLista = false;
+      contenido().forEach(({ tipo, texto }) => {
+        if (tipo === 'li' && !enLista) { cuerpo += '<ul>'; enLista = true; }
+        if (tipo !== 'li' && enLista) { cuerpo += '</ul>'; enLista = false; }
+        if (tipo === 'h2') cuerpo += '<h2>' + esc(texto) + '</h2>';
+        else if (tipo === 'h3') cuerpo += '<h3>' + esc(texto) + '</h3>';
+        else if (tipo === 'li') cuerpo += '<li>' + esc(texto) + '</li>';
+        else cuerpo += '<p>' + esc(texto) + '</p>';
+      });
+      if (enLista) cuerpo += '</ul>';
+      const doc = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">'
+        + '<head><meta charset="utf-8"><title>' + esc(nombre) + '</title>'
+        + '<style>body{font-family:Calibri,Arial,sans-serif;font-size:11pt}h1{font-size:20pt;margin:0}h2{font-size:13pt;border-bottom:1px solid #999;margin-top:14pt}h3{font-size:11pt;margin:8pt 0 2pt}p,li{margin:2pt 0}</style>'
+        + '</head><body>' + cuerpo + '</body></html>';
+      descargar('\ufeff' + doc, nombreArchivo + '.doc', 'application/msword');
     });
 
     // Copiar enlace de la página
