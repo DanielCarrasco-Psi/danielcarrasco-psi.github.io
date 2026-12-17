@@ -525,7 +525,7 @@
              así que si cambias un texto, las descargas cambian solas.
              data-no-export = esta parte no se incluye en los archivos. -->
         <div class="descargas" data-no-export>
-          <p>¡Utiliza mi información en el formato que requieras!</p>
+          <p>¡Utiliza mi información en el formato que requieras! :D</p>
           <!-- Cada botón tiene un logo dibujado en <svg> y el formato debajo -->
           <div class="formatos">
             <button class="formato" id="btnPdf" type="button" aria-label="Guardar en PDF">
@@ -536,7 +536,7 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 16.5h8M8 9.5h3"/></svg>
               TXT
             </button>
-            <button class="formato" id="btnVcf" type="button" aria-label="Guardar contacto">
+            <button class="formato" id="btnVcf" type="button" aria-label="Escribirme un correo">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
               Contacto
             </button>
@@ -662,19 +662,13 @@
       descargar(lineas.join('\r\n'), nombreArchivo + '.txt', 'text/plain;charset=utf-8');
     });
 
-    // VCF: tarjeta de contacto que se guarda directo en el celular o en Outlook.
+    // CONTACTO: abre el programa de correo de la persona (Proton Mail, Outlook, Gmail…)
+    // con tu dirección y un asunto ya escritos. Si no tiene uno configurado,
+    // se muestra tu correo para que lo copie.
     document.getElementById('btnVcf').addEventListener('click', () => {
-      const vcard = [
-        'BEGIN:VCARD', 'VERSION:3.0',
-        'FN:' + nombre,
-        'TITLE:' + puesto,
-        correo ? 'EMAIL;TYPE=INTERNET:' + correo : '',
-        'URL:' + enlace,
-        linkedin ? 'URL:' + linkedin : '',
-        github ? 'URL:' + github : '',
-        'END:VCARD'
-      ].filter(Boolean).join('\r\n');
-      descargar(vcard, nombreArchivo + '.vcf', 'text/vcard;charset=utf-8');
+      const asunto = encodeURIComponent('Contacto desde tu portafolio');
+      window.location.href = 'mailto:' + correo + '?subject=' + asunto;
+      avisar('Si no se abrió tu correo, escríbeme a ' + correo);
     });
 
     // Copiar enlace de la página
